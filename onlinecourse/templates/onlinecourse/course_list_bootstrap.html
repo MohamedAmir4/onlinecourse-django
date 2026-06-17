@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OnlineCourse</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="{% url 'onlinecourse:index' %}">🎓 OnlineCourse</a>
+    <div class="navbar-nav ms-auto">
+      {% if user.is_authenticated %}
+        <span class="navbar-text text-light me-3">👤 {{ user.first_name }}</span>
+        <a class="btn btn-outline-light btn-sm" href="{% url 'onlinecourse:logout' %}">Logout</a>
+      {% else %}
+        <a class="btn btn-outline-light btn-sm me-2" href="{% url 'onlinecourse:login' %}">Login</a>
+        <a class="btn btn-light btn-sm" href="{% url 'onlinecourse:registration' %}">Register</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+<div class="container my-5">
+  <h2 class="mb-4">Available Courses</h2>
+  <div class="row g-4">
+    {% for course in course_list %}
+    <div class="col-md-4">
+      <div class="card h-100 shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">{{ course.name }}</h5>
+          <p class="card-text text-muted">{{ course.description }}</p>
+          <p class="small">Enrolled: {{ course.total_enrollment }}</p>
+        </div>
+        <div class="card-footer bg-transparent">
+          <a href="{% url 'onlinecourse:course_details' course.id %}" class="btn btn-outline-primary btn-sm me-2">View</a>
+          {% if user.is_authenticated and not course.is_enrolled %}
+            <a href="{% url 'onlinecourse:enroll' course.id %}" class="btn btn-primary btn-sm">Enroll</a>
+          {% elif course.is_enrolled %}
+            <span class="badge bg-success">Enrolled</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% empty %}
+      <p>No courses available.</p>
+    {% endfor %}
+  </div>
+</div>
+</body>
+</html>
